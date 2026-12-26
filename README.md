@@ -113,3 +113,10 @@ Penteract is licensed under the **[PolyForm Noncommercial License 1.0.0](LICENSE
 
 - **Permitted:** Free to use, run offline, study, experiment with, and modify for personal and noncommercial purposes.
 - **Restricted:** **Commercial use or monetization is strictly prohibited without explicit written permission from the author (Faol88).**
+
+---
+
+## Support
+
+Penteract is free for personal and non-commercial use under the PolyForm Noncommercial License 1.0.0. If it helps your local LLM setup and you'd like to support ongoing development, you can leave a tip on [Ko-fi](https://ko-fi.com/faol88).
+
