@@ -1,0 +1,71 @@
+Penteract v1.3.1 EXPLAIN QUERY PLAN Audit — 1000K (1,000,000 memories)
+Analyze State: normal_runtime_no_analyze
+Flagged Table Scans: 0
+==============================================================================
+
+[fire_earth_non_suppressed]
+  unintended_table_scans: []
+  uses_temp_btree_order_by: True
+    SCAN earth_fts VIRTUAL TABLE INDEX 0:M4
+    SEARCH e USING INDEX sqlite_autoindex_earth_1 (memory_id=?)
+    CORRELATED SCALAR SUBQUERY 1
+    SEARCH ms USING INDEX idx_suppressions_active_earth (earth_id=?)
+    USE TEMP B-TREE FOR ORDER BY
+
+[fire_water_non_suppressed]
+  unintended_table_scans: []
+  uses_temp_btree_order_by: True
+    SCAN water_fts VIRTUAL TABLE INDEX 0:M4
+    SEARCH w USING INDEX sqlite_autoindex_water_1 (event_id=?)
+    CORRELATED SCALAR SUBQUERY 1
+    SEARCH ms USING INDEX idx_suppressions_active_water (water_id=?)
+    USE TEMP B-TREE FOR ORDER BY
+
+[air_traverser_bounded_bidirectional]
+  unintended_table_scans: []
+  uses_temp_btree_order_by: True
+    MULTI-INDEX OR
+    INDEX 1
+    SEARCH ae USING INDEX idx_air_src_earth (src_earth_id=? AND is_deleted=?)
+    INDEX 2
+    SEARCH ae USING INDEX idx_air_dst_earth (dst_earth_id=? AND is_deleted=?)
+    CORRELATED SCALAR SUBQUERY 1
+    SEARCH ms USING INDEX idx_suppressions_active_air (air_edge_id=?)
+    CORRELATED SCALAR SUBQUERY 2
+    SEARCH ms USING INDEX idx_suppressions_active_earth (earth_id=?)
+    CORRELATED SCALAR SUBQUERY 3
+    SEARCH ms USING INDEX idx_suppressions_active_earth (earth_id=?)
+    SEARCH se USING INDEX sqlite_autoindex_earth_1 (memory_id=?) LEFT-JOIN
+    SEARCH sw USING INDEX sqlite_autoindex_water_1 (event_id=?) LEFT-JOIN
+    SEARCH de USING INDEX sqlite_autoindex_earth_1 (memory_id=?) LEFT-JOIN
+    SEARCH dw USING INDEX sqlite_autoindex_water_1 (event_id=?) LEFT-JOIN
+    USE TEMP B-TREE FOR ORDER BY
+
+[void_pass_water_candidates]
+  unintended_table_scans: []
+  uses_temp_btree_order_by: False
+    SEARCH w USING INDEX idx_water_active_timestamp (timestamp>? AND timestamp<?)
+    CORRELATED SCALAR SUBQUERY 1
+    SEARCH ms USING INDEX idx_suppressions_active_water (water_id=?)
+    SEARCH p USING COVERING INDEX sqlite_autoindex_provenance_1 (provenance_id=?)
+
+[void_pass_earth_candidates]
+  unintended_table_scans: []
+  uses_temp_btree_order_by: False
+    SEARCH e USING INDEX idx_earth_active_created_at (created_at>? AND created_at<?)
+    CORRELATED SCALAR SUBQUERY 1
+    SEARCH ms USING INDEX idx_suppressions_active_earth (earth_id=?)
+    SEARCH p USING COVERING INDEX sqlite_autoindex_provenance_1 (provenance_id=?)
+
+[void_pass_per_candidate_air_edges]
+  unintended_table_scans: []
+  uses_temp_btree_order_by: True
+    MULTI-INDEX OR
+    INDEX 1
+    SEARCH ae USING INDEX idx_air_src_water (src_water_id=? AND is_deleted=?)
+    INDEX 2
+    SEARCH ae USING INDEX idx_air_dst_water (dst_water_id=? AND is_deleted=?)
+    CORRELATED SCALAR SUBQUERY 1
+    SEARCH ms USING INDEX idx_suppressions_active_air (air_edge_id=?)
+    SEARCH ep USING COVERING INDEX sqlite_autoindex_provenance_1 (provenance_id=?)
+    USE TEMP B-TREE FOR ORDER BY

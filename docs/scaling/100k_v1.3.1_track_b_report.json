@@ -1,0 +1,270 @@
+{
+  "timestamp_utc": "2026-12-25T02:44:02.606Z",
+  "level": 2,
+  "seed": 42,
+  "ingested_memories": 100000,
+  "corpus_ingest_s": 209.767,
+  "total_air_edges": 10525,
+  "total_suppressions": 96,
+  "total_proposals": 125,
+  "air_write_performance": {
+    "count": 10500,
+    "mean_ms": 3.225,
+    "p50_ms": 2.412,
+    "p95_ms": 6.051,
+    "p99_ms": 23.15,
+    "max_ms": 96.978,
+    "total_s": 34.8389,
+    "ops_per_sec": 301.39
+  },
+  "explain_query_plan_audit": {
+    "analyze_state": "normal_runtime_no_analyze",
+    "plans": {
+      "fire_earth_non_suppressed": {
+        "lines": [
+          "SCAN earth_fts VIRTUAL TABLE INDEX 0:M4",
+          "SEARCH e USING INDEX sqlite_autoindex_earth_1 (memory_id=?)",
+          "CORRELATED SCALAR SUBQUERY 1",
+          "SEARCH ms USING INDEX idx_suppressions_active_earth (earth_id=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "unintended_table_scans": [],
+        "uses_temp_btree_order_by": true
+      },
+      "fire_water_non_suppressed": {
+        "lines": [
+          "SCAN water_fts VIRTUAL TABLE INDEX 0:M4",
+          "SEARCH w USING INDEX sqlite_autoindex_water_1 (event_id=?)",
+          "CORRELATED SCALAR SUBQUERY 1",
+          "SEARCH ms USING INDEX idx_suppressions_active_water (water_id=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "unintended_table_scans": [],
+        "uses_temp_btree_order_by": true
+      },
+      "air_traverser_bounded_bidirectional": {
+        "lines": [
+          "MULTI-INDEX OR",
+          "INDEX 1",
+          "SEARCH ae USING INDEX idx_air_src_earth (src_earth_id=? AND is_deleted=?)",
+          "INDEX 2",
+          "SEARCH ae USING INDEX idx_air_dst_earth (dst_earth_id=? AND is_deleted=?)",
+          "CORRELATED SCALAR SUBQUERY 1",
+          "SEARCH ms USING INDEX idx_suppressions_active_air (air_edge_id=?)",
+          "CORRELATED SCALAR SUBQUERY 2",
+          "SEARCH ms USING INDEX idx_suppressions_active_earth (earth_id=?)",
+          "CORRELATED SCALAR SUBQUERY 3",
+          "SEARCH ms USING INDEX idx_suppressions_active_earth (earth_id=?)",
+          "SEARCH se USING INDEX sqlite_autoindex_earth_1 (memory_id=?) LEFT-JOIN",
+          "SEARCH sw USING INDEX sqlite_autoindex_water_1 (event_id=?) LEFT-JOIN",
+          "SEARCH de USING INDEX sqlite_autoindex_earth_1 (memory_id=?) LEFT-JOIN",
+          "SEARCH dw USING INDEX sqlite_autoindex_water_1 (event_id=?) LEFT-JOIN",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "unintended_table_scans": [],
+        "uses_temp_btree_order_by": true
+      },
+      "void_pass_water_candidates": {
+        "lines": [
+          "SEARCH w USING INDEX idx_water_active_timestamp (timestamp>? AND timestamp<?)",
+          "CORRELATED SCALAR SUBQUERY 1",
+          "SEARCH ms USING INDEX idx_suppressions_active_water (water_id=?)",
+          "SEARCH p USING COVERING INDEX sqlite_autoindex_provenance_1 (provenance_id=?)"
+        ],
+        "unintended_table_scans": [],
+        "uses_temp_btree_order_by": false
+      },
+      "void_pass_earth_candidates": {
+        "lines": [
+          "SEARCH e USING INDEX idx_earth_active_created_at (created_at>? AND created_at<?)",
+          "CORRELATED SCALAR SUBQUERY 1",
+          "SEARCH ms USING INDEX idx_suppressions_active_earth (earth_id=?)",
+          "SEARCH p USING COVERING INDEX sqlite_autoindex_provenance_1 (provenance_id=?)"
+        ],
+        "unintended_table_scans": [],
+        "uses_temp_btree_order_by": false
+      },
+      "void_pass_per_candidate_air_edges": {
+        "lines": [
+          "MULTI-INDEX OR",
+          "INDEX 1",
+          "SEARCH ae USING INDEX idx_air_src_water (src_water_id=? AND is_deleted=?)",
+          "INDEX 2",
+          "SEARCH ae USING INDEX idx_air_dst_water (dst_water_id=? AND is_deleted=?)",
+          "CORRELATED SCALAR SUBQUERY 1",
+          "SEARCH ms USING INDEX idx_suppressions_active_air (air_edge_id=?)",
+          "SEARCH ep USING COVERING INDEX sqlite_autoindex_provenance_1 (provenance_id=?)",
+          "USE TEMP B-TREE FOR ORDER BY"
+        ],
+        "unintended_table_scans": [],
+        "uses_temp_btree_order_by": true
+      }
+    },
+    "flagged_table_scans": []
+  },
+  "void_pass_separated": {
+    "phase1_dry_run_analysis": {
+      "count": 5,
+      "mean_ms": 10.97,
+      "p50_ms": 10.218,
+      "p95_ms": 14.624,
+      "p99_ms": 14.624,
+      "max_ms": 14.624,
+      "total_s": 0.0549,
+      "ops_per_sec": 91.14,
+      "candidates_scanned": 103,
+      "candidates_per_sec": 9387.77,
+      "noise_planned": 50,
+      "consolidation_planned": 25,
+      "reconciliation_planned": 25,
+      "proposals_planned": 100,
+      "pass5_mismatches": 0,
+      "strictly_read_only": true,
+      "anti_gaming_zero_false_promos": true,
+      "genuine_independent_detected": 25
+    },
+    "phase2_proposal_submission": {
+      "proposals_submitted": 100,
+      "total_s": 0.44,
+      "ops_per_sec": 227.28,
+      "ms_per_proposal": 4.4,
+      "zero_direct_memory_mutations": true,
+      "rerun_deduplicated": 0,
+      "zero_duplicate_pending_on_rerun": true
+    },
+    "phase3_governance_approval": {
+      "count": 30,
+      "mean_ms": 6.99,
+      "p50_ms": 6.208,
+      "p95_ms": 12.755,
+      "p99_ms": 32.464,
+      "max_ms": 32.464,
+      "total_s": 0.2098,
+      "ops_per_sec": 143.0,
+      "isolated_db_copy": true,
+      "approved_executed_mutations": 24,
+      "rejected_no_mutation": 6
+    }
+  },
+  "warm_retrieval_5d_max_hops_2": {
+    "count": 200,
+    "mean_ms": 18.265,
+    "p50_ms": 0.598,
+    "p95_ms": 9.107,
+    "p99_ms": 416.41,
+    "max_ms": 442.301,
+    "total_s": 3.654,
+    "ops_per_sec": 54.74,
+    "max_hops": 2,
+    "avg_tokens_used": 156.11,
+    "max_tokens_used": 1899,
+    "avg_air_candidates": 5.24,
+    "max_air_candidates": 30,
+    "cap_violations": 0,
+    "bound_violations": 0,
+    "bleed_leaks": 0
+  },
+  "warm_retrieval_5d_max_hops_4": {
+    "count": 200,
+    "mean_ms": 18.556,
+    "p50_ms": 0.823,
+    "p95_ms": 8.463,
+    "p99_ms": 426.242,
+    "max_ms": 528.541,
+    "total_s": 3.7123,
+    "ops_per_sec": 53.88,
+    "max_hops": 4,
+    "avg_tokens_used": 169.14,
+    "max_tokens_used": 1899,
+    "avg_air_candidates": 6.4,
+    "max_air_candidates": 30,
+    "cap_violations": 0,
+    "bound_violations": 0,
+    "bleed_leaks": 0
+  },
+  "hard_bfs_wall_and_rbac": {
+    "hard_wall_default_ok": 20,
+    "hard_wall_audit_ok": 20,
+    "audit_rbac_blocked": 10,
+    "disputed_rbac_blocked": 10,
+    "fire_pass5_mismatches": 0
+  },
+  "mixed_load_5d_4r_1w": {
+    "readers": 4,
+    "writers": 1,
+    "total_ops": 350,
+    "elapsed_s": 2.8754,
+    "combined_ops_per_sec": 121.72,
+    "reader_active_s": 2.8586,
+    "reader_active_ops_per_sec": 69.96,
+    "writer_active_s": 0.3957,
+    "writer_active_ops_per_sec": 379.08,
+    "flush_telemetry_ms": 13.829,
+    "lock_errors": 0,
+    "other_errors": 0,
+    "false_earth_promotions": 0,
+    "reader_latency": {
+      "count": 200,
+      "mean_ms": 29.69,
+      "p50_ms": 1.55,
+      "p95_ms": 37.963,
+      "p99_ms": 699.028,
+      "max_ms": 774.014,
+      "total_s": 2.8754,
+      "ops_per_sec": 69.56
+    },
+    "writer_batch_latency": {
+      "count": 25,
+      "mean_ms": 15.826,
+      "p50_ms": 12.595,
+      "p95_ms": 31.771,
+      "p99_ms": 49.501,
+      "max_ms": 49.501,
+      "total_s": 0.3957,
+      "ops_per_sec": 63.18
+    }
+  },
+  "resources": {
+    "db_bytes": 223858688,
+    "db_mb": 213.488,
+    "wal_bytes": 12063392,
+    "wal_mb": 11.505,
+    "memory": {
+      "method": "WinAPI psapi.GetProcessMemoryInfo (PROCESS_MEMORY_COUNTERS_EX, 64-bit HANDLE)",
+      "measurement_period": "Full Track B harness process lifetime (start-to-end)",
+      "peak_working_set_bytes": 61243392,
+      "peak_working_set_mib": 58.41,
+      "working_set_mib": 56.99,
+      "private_usage_mib": 48.16
+    },
+    "wall_total_s": 272.026,
+    "cpu_total_s": 95.203,
+    "cpu_util_pct": 35.0
+  },
+  "invariants": {
+    "real_peak_working_set_measured": true,
+    "zero_bleed_through": true,
+    "hard_bfs_wall_default_100pct": true,
+    "hard_bfs_wall_audit_visibility_100pct": true,
+    "independent_rbac_100pct": true,
+    "anti_gaming_source_independence": true,
+    "void_pass_dry_run_read_only": true,
+    "void_pass_zero_direct_mutations": true,
+    "void_pass_zero_duplicate_pending": true,
+    "void_pass_pass5_determinism": true,
+    "fire_5d_pass5_determinism": true,
+    "token_budget_100pct": true,
+    "sql_candidate_bound_100pct": true,
+    "zero_lock_errors": true,
+    "zero_lost_writes": true,
+    "zero_false_earth_promotions": true,
+    "pragma_integrity_ok": true,
+    "zero_fk_violations": true,
+    "live_schema_1_3_1_ok": true,
+    "applied_checksums_ok": true,
+    "zero_flagged_table_scans": true,
+    "zero_void_pass_temp_btree": true,
+    "air_restore_direction_safe": true
+  },
+  "all_passed": true
+}

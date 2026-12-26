@@ -1,0 +1,2 @@
+# Enforce LF line endings for SQL schema files & static fixtures across platforms
+*.sql text eol=lf
