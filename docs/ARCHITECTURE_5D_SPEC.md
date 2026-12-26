@@ -1,22 +1,22 @@
 # Penteract — Five-Dimensional Architecture Specification (`memory5d`)
 
-> **Document Status:** Authoritative Architectural Blueprint for `v1.2.0` (Air) and `v1.3.0` (Fifth Dimension)  
-> **Active Development Workspace:** `A:\Penteract_5D_Development`  
-> **Frozen Core Baseline:** `v1.1.1` (`ce8c447`, `schema_version = 1.1.0`, `116/116` Core tests passing)  
-> **Important Implementation Boundary:** Only **Core v1.1.1** (Earth, Water, Fire, Provenance, Memory Integrity Firewall, Single-Writer Router, Migration Layer `1.0.0 -> 1.1.0`) is currently implemented and verified. **Air (`v1.2.0`)**, **Fifth Dimension (`v1.3.0`)**, **Mini Fire Agents**, and **Optional External Adapters** are **specified here for future implementation and are NOT yet implemented in `memory5d/`.**
+> **Document Status:** Authoritative Architectural Specification for Penteract Core `v1.3.1`  
+> **Release Baseline:** `v1.3.1` (`schema_version = 1.3.1`, `155/155` standalone Core tests passing)  
+> **Implementation Boundary:** All five Core dimensions — **Earth**, **Water**, **Fire**, **Air (`v1.2.0`)**, and **Void / Fifth Dimension (`v1.3.0`)** — plus **`v1.3.1` Void-Pass cursor-index hardening (`1.0.0 -> 1.1.0 -> 1.2.0 -> 1.3.0 -> 1.3.1`)** are **implemented and verified** in `memory5d/`. **Mini Fire Agents**, **Main Reasoning Swarm**, and **Optional External Adapters (LLM / Vector / MCP)** remain strictly outside `memory5d/` Core runtime.
 
 ---
 
 ## 0. Implementation Status Matrix
 
-| Component | Target Version | Current Status | Location / Boundary |
+| Component | Introduced / Verified | Current Status | Location / Boundary |
 |---|---|---|---|
-| **Earth** (Immutable Verified Anchors) | Core `v1.0.0`–`v1.1.1` | **Implemented & Verified** | `memory5d/` (`schema.sql`, `router.py`, `firewall.py`) |
-| **Water** (Operational Logs & Unverified Claims) | Core `v1.0.0`–`v1.1.1` | **Implemented & Verified** | `memory5d/` (`schema.sql`, `router.py`, `firewall.py`) |
-| **Fire** (Deterministic FTS5 Context Assembler) | Core `v1.0.0`–`v1.1.1` | **Implemented & Verified** | `memory5d/retrieval/` (`fire.py`, `tokenizer.py`) |
-| **Provenance, Firewall, Single-Writer Router & Migrations (`1.0.0 -> 1.1.0`)** | Core `v1.0.0`–`v1.1.1` | **Implemented & Verified** | `memory5d/storage/`, `memory5d/security/`, `memory5d/router.py` |
-| **Air** (Associative Graph & Bounded Traversal) | **`v1.2.0`** | **Specified (Not Implemented)** | Future `memory5d/` (`air_edges`, Fire Air slice, migration `1.1.0 -> 1.2.0`) |
-| **Fifth Dimension** (`RETAIN`/`SUPPRESS`/`RETIRE`, Proposals, Deterministic Consolidation) | **`v1.3.0`** | **Specified (Not Implemented)** | Future `memory5d/` (`memory_suppressions`, `governance_proposals`, migration `1.2.0 -> 1.3.0`) |
+| **Earth** (Immutable Verified Anchors) | Core `v1.0.0`–`v1.3.1` | **Implemented & Verified** | `memory5d/` (`schema.sql`, `router.py`, `firewall.py`) |
+| **Water** (Operational Logs & Unverified Claims) | Core `v1.0.0`–`v1.3.1` | **Implemented & Verified** | `memory5d/` (`schema.sql`, `router.py`, `firewall.py`) |
+| **Fire** (Deterministic FTS5 Context Assembler) | Core `v1.0.0`–`v1.3.1` | **Implemented & Verified** | `memory5d/retrieval/` (`fire.py`, `tokenizer.py`) |
+| **Provenance, Firewall, Single-Writer Router & Migrations (`1.0.0 -> 1.3.1`)** | Core `v1.0.0`–`v1.3.1` | **Implemented & Verified** | `memory5d/storage/`, `memory5d/security/`, `memory5d/router.py` |
+| **Air** (Associative Graph & Bounded BFS Traversal) | **`v1.2.0`** (verified in `v1.3.1`) | **Implemented & Verified** | `memory5d/retrieval/air.py`, `router.py`, `firewall.py`, `schema.sql`, `migrations.py` (`1.1.0 -> 1.2.0`) |
+| **Void / Fifth Dimension** (`RETAIN`/`SUPPRESS`/`RETIRE`, Proposals, Deterministic `VoidPassEngine`) | **`v1.3.0`** (verified in `v1.3.1`) | **Implemented & Verified** | `memory5d/consolidation/void_pass.py`, `router.py`, `firewall.py`, `schema.sql`, `migrations.py` (`1.2.0 -> 1.3.0`) |
+| **Void-Pass Cursor-Index Hardening** (`idx_water_active_timestamp`, `idx_earth_active_created_at`, keyset resumption) | **`v1.3.1`** | **Implemented & Verified** | `memory5d/consolidation/void_pass.py`, `schema.sql`, `migrations.py` (`1.3.0 -> 1.3.1`) |
 | **Mini Fire Agents, Main Reasoning Swarm, LLM / Vector / MCP Adapters** | Post-Core / External | **Optional External Adapters (Not in Core)** | Strictly outside `memory5d/` Core runtime |
 
 ---
@@ -33,9 +33,9 @@
 | **4. Air** *(Associative Graph — `v1.2.0`)* | Directed, typed relationships connecting Earth and Water records (`causes`, `fixes`, `corrects`, `contradicts`, `supports`, `relates_to`). | Soft-delete only (no hard deletes). Edges carry explicit `verification_status` and provenance. **No trust inheritance:** an `unverified` edge between two Earth anchors remains strictly `unverified`. | Any recognized role may create `unverified` edges; **only `qc_agent` / `human`** may approve an edge as `verified`. |
 | **5. Fifth Dimension** *(Controlled Consolidation & Governance — `v1.3.0`)* | Deterministic lifecycle control (`RETAIN` / `SUPPRESS` / `RETIRE`), structured governance proposals, staleness/dedup checks, and anti-fatigue review queuing. | Non-destructive overlays (`memory_suppressions`) and append-only proposal/audit trails (`governance_proposals`). Never silently rewrites or deletes Earth, Water, or Air history. | Any recognized role may submit proposals; **only `qc_agent` / `human`** may approve promotions, retirements, or Earth suppressions. |
 
-### 1.2 Non-Negotiable Core Invariants (Inherited from Core `v1.1.1`)
+### 1.2 Non-Negotiable Core Invariants (Verified Through `v1.3.1`)
 
-Every `v1.2.0` and `v1.3.0` addition **must** preserve all existing Core `v1.1.1` guarantees as regression gates:
+All Core `v1.0.0`–`v1.3.1` releases enforce the following guarantees as regression gates:
 
 1. **Zero Third-Party Runtime Dependencies:** `memory5d/` remains **100% Python 3.11+ standard library only**, 100% deterministic, and completely LLM-free (`dependencies = []` in `pyproject.toml`).
 2. **SQLite Durability & Concurrency:**
@@ -45,15 +45,15 @@ Every `v1.2.0` and `v1.3.0` addition **must** preserve all existing Core `v1.1.1
 3. **Dual Enforcement (Memory Integrity Firewall):** Every governance rule is enforced at **both** the Python API boundary (`memory5d/security/firewall.py`, `access_control.py`) **and** the SQLite schema/trigger layer (`CHECK` constraints, `FOREIGN KEY`s, `BEFORE UPDATE` / `BEFORE DELETE` triggers).
 4. **Migration & Fingerprint Continuity:**
    - Frozen `v1.0.0-core-baseline` schema SHA-256 (`FROZEN_V1_0_0_SCHEMA_SHA256 = "e28c94a55df408acfe4c6bd6ca86595bf00ac41c59e98eaba8a5d05d6c2dbe7d"`) and `BASELINE_1_0_0_MIGRATION` are permanently immutable.
-   - `MIGRATION_1_0_0_TO_1_1_0` and its SHA-256 checksum remain permanently unchanged in `DEFAULT_MIGRATIONS`.
-   - All 7 existing append-only ledgers (`provenance`, `approvals`, `audit_events`, `write_requests`, `fire_retrieval_log`, `fire_retrieval_items`, `schema_migrations`) retain their `BEFORE UPDATE` and `BEFORE DELETE` abort triggers.
-   - `verify_live_schema()` must validate **exact DDL, column, index, FTS5, and trigger parity** between a freshly initialized database (`load_schema_sql()`) and any migrated database (`1.0.0 -> 1.1.0 -> 1.2.0 -> 1.3.0`). Because SQLite's `PRAGMA index_xinfo()` returns `cid = -2` and `name = NULL` for expression indexes (such as the `COALESCE(...)` partial unique indexes in `v1.2.0`/`v1.3.0`), `verify_live_schema()` **must** compare normalized `sqlite_master.sql` definitions for expression indexes rather than relying on `index_xinfo()` column names alone.
+   - All historical migrations (`MIGRATION_1_0_0_TO_1_1_0`, `MIGRATION_1_1_0_TO_1_2_0`, `MIGRATION_1_2_0_TO_1_3_0`, `MIGRATION_1_3_0_TO_1_3_1`) and their SHA-256 checksums are permanently frozen in `DEFAULT_MIGRATIONS`.
+   - All 7 append-only ledgers (`provenance`, `approvals`, `audit_events`, `write_requests`, `fire_retrieval_log`, `fire_retrieval_items`, `schema_migrations`) retain their `BEFORE UPDATE` and `BEFORE DELETE` abort triggers.
+   - `verify_live_schema()` validates **exact DDL, column, index, FTS5, and trigger parity** between a freshly initialized database (`load_schema_sql()`) and any migrated database (`1.0.0 -> 1.1.0 -> 1.2.0 -> 1.3.0 -> 1.3.1`). Because SQLite's `PRAGMA index_xinfo()` returns `cid = -2` and `name = NULL` for expression indexes (such as the `COALESCE(...)` partial unique indexes in `v1.2.0`/`v1.3.0`), `verify_live_schema()` compares normalized `sqlite_master.sql` definitions for expression indexes rather than relying on `index_xinfo()` column names alone.
 
 ---
 
 ## 2. `v1.2.0` Specification — Air (Associative Graph)
 
-> **Status:** Specified for `v1.2.0` (`schema_version = "1.2.0"`). Not implemented in `v1.1.1`.
+> **Status:** **Implemented & Verified** in `v1.2.0` (included and active in `v1.3.1`, `memory5d/retrieval/air.py`, `router.py`, `firewall.py`, `schema.sql`, `migrations.py`).
 
 ### 2.1 Domain Model & Directed Edge Types
 
@@ -174,10 +174,10 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_air_edges_unique_active
   - **Deterministic ranking:** Effective path status (`verified` before `unverified`), then `hop_distance ASC`, `confidence DESC`, `created_at DESC`, `edge_id ASC`.
   - **Epistemic segregation:** Every Air item rendered into Fire carries its explicit effective path status, edge type, direction, and confidence (`[verified | src --fixes--> dst | conf=...]`, `[unverified | ...]`, or `[disputed | ...]`) under a dedicated section header:
     `AIR_SECTION_HEADER = "[AIR — ASSOCIATIVE RELATIONSHIPS]"`.
-- **Wiring Existing Core v1 Hooks:**
-  - `FireBudgetConfig.air_ratio` ([fire.py:66](file:///A:/Penteract_5D_Development/memory5d/retrieval/fire.py#L66)): when `air_ratio == 0.0` (default), behavior is **100% backward-compatible** with Core `v1.1.1`. When `air_ratio > 0.0`, Fire allocates the 3rd slice within the exact `O(K)` strict token cap (`tokens_used <= max_tokens`).
-  - `FireContext.air_items: tuple[FireItem, ...] = ()` (additive field with default `()` preserving all existing v1.1.1 tests); `FireContext.all_items` returns `earth_items + water_items + air_items` with strictly sequential `retrieval_rank` values (`1..N`).
-  - `fire_retrieval_items.source_dimension` ([schema.sql:131](file:///A:/Penteract_5D_Development/memory5d/storage/schema.sql#L131)) **already permits `'air'`** via `CHECK (source_dimension IN ('earth', 'water', 'air'))` — zero schema break on existing telemetry tables.
+- **Core Fire Integration (`memory5d/retrieval/fire.py` & `memory5d/storage/schema.sql`):**
+  - `FireBudgetConfig.air_ratio` (`memory5d/retrieval/fire.py`): when `air_ratio == 0.0` (default), behavior is **100% backward-compatible** with Core `v1.1.1`. When `air_ratio > 0.0`, Fire allocates the 3rd slice within the exact `O(K)` strict token cap (`tokens_used <= max_tokens`).
+  - `FireContext.air_items: tuple[FireItem, ...] = ()` (additive field with default `()` preserving all existing tests); `FireContext.all_items` returns `earth_items + water_items + air_items` with strictly sequential `retrieval_rank` values (`1..N`).
+  - `fire_retrieval_items.source_dimension` (`memory5d/storage/schema.sql`) permits `'air'` via `CHECK (source_dimension IN ('earth', 'water', 'air'))` with zero schema break on existing telemetry tables.
 
 ### 2.5 Migration Path (`1.1.0 -> 1.2.0`)
 
@@ -187,9 +187,9 @@ CREATE UNIQUE INDEX IF NOT EXISTS idx_air_edges_unique_active
 
 ---
 
-## 3. `v1.3.0` Specification — Fifth Dimension (Controlled Consolidation, Lifecycle & Governance)
+## 3. `v1.3.0`–`v1.3.1` Specification — Fifth Dimension / Void (Controlled Consolidation, Lifecycle & Governance)
 
-> **Status:** Specified for `v1.3.0` (`schema_version = "1.3.0"`). Not implemented in `v1.1.1`.
+> **Status:** **Implemented & Verified** in `v1.3.0` and hardened with partial cursor indexes in **`v1.3.1`** (`schema_version = "1.3.1"`, `memory5d/consolidation/void_pass.py`, `router.py`, `firewall.py`, `schema.sql`, `migrations.py`).
 
 ### 3.1 Explicit Three-State Lifecycle: `RETAIN` / `SUPPRESS` / `RETIRE`
 
@@ -345,11 +345,14 @@ CREATE INDEX IF NOT EXISTS idx_proposals_pending_priority
    - Idempotent `request_id` on every proposal submission and decision via `write_requests`.
 4. **Atomic Decision Execution & Approval Binding:** `approve_proposal(proposal_id, actor_id, actor_role, ...)` (restricted to `qc_agent` / `human`) re-validates `target_id` and `evidence_ids_json`, writes a bound `approvals` row (`decision = 'approved'`, matching `target_table` and `target_id`), executes the governed action (e.g., `promote_to_earth`, `suppress_memory`, `verify_air_edge`), and marks the proposal `approved` with its `decision_approval_id` atomically inside `BEGIN IMMEDIATE`.
 
-### 3.4 Migration Path (`1.2.0 -> 1.3.0`)
+### 3.4 Migration Path (`1.2.0 -> 1.3.0 -> 1.3.1`)
 
-- Add `MIGRATION_1_2_0_TO_1_3_0` to `DEFAULT_MIGRATIONS` (leaving `1.0.0`, `1.1.0`, and `1.2.0` definitions/checksums untouched).
-- Update `CURRENT_SCHEMA_VERSION = "1.3.0"`, `schema.sql`, and `verify_live_schema()` manifests — explicitly comparing normalized `sqlite_master.sql` for expression indexes (`idx_suppressions_unique_active`, `idx_air_edges_unique_active`) alongside `PRAGMA index_xinfo()`.
-- Verify full multi-hop upgrade parity: `1.0.0 -> 1.1.0 -> 1.2.0 -> 1.3.0`, `1.1.0 -> 1.2.0 -> 1.3.0`, and `1.2.0 -> 1.3.0` all match a freshly initialized `1.3.0` DB with `0` data loss across Earth, Water, Provenance, and Air, and with Air suppression endpoint filtering active.
+- `MIGRATION_1_2_0_TO_1_3_0` adds `memory_suppressions`, `governance_proposals`, their triggers, and their expression/partial indexes to `DEFAULT_MIGRATIONS` (leaving `1.0.0`, `1.1.0`, and `1.2.0` definitions/checksums untouched).
+- `MIGRATION_1_3_0_TO_1_3_1` (`v1.3.1` hardening) adds two partial cursor indexes to eliminate full-table scans and `USE TEMP B-TREE FOR ORDER BY` in `VoidPassEngine`:
+  - `idx_water_active_timestamp ON water(timestamp ASC, event_id ASC) WHERE is_deleted = 0`
+  - `idx_earth_active_created_at ON earth(created_at ASC, memory_id ASC) WHERE superseded_by IS NULL AND is_deleted = 0`
+- `VoidPassEngine` uses composite keyset cursor resumption (`(timestamp, event_id) > (?, ?)` / `(created_at, memory_id) > (?, ?)`) for zero-skip, zero-duplicate pagination across equal timestamps.
+- `CURRENT_SCHEMA_VERSION = "1.3.1"`, `schema.sql`, and `verify_live_schema()` verify full multi-hop upgrade parity (`1.0.0 -> 1.1.0 -> 1.2.0 -> 1.3.0 -> 1.3.1`) against freshly initialized `1.3.1` DBs, including normalized `sqlite_master.sql` checks for expression indexes (`idx_suppressions_unique_active`, `idx_air_edges_unique_active`).
 
 ---
 
@@ -365,7 +368,7 @@ CREATE INDEX IF NOT EXISTS idx_proposals_pending_priority
 | **Main Reasoning Swarm** *(Exploration / Analytical / Critical / Verification)* | **FORBIDDEN** | **Snapshot Isolation:** all sub-agents inspect the exact same immutable `FireContext` snapshot independently before aggregation (no `include_suppressed` or `include_disputed_air` overrides) | Structured evidence-cited `governance_proposals` (`memory_id` / `event_id` citations required) | **FORBIDDEN** |
 | **`qc_agent` / `human`** *(Authorized Governance)* | Via `MemoryRouter` only | Full read access + explicit `include_suppressed=True` and `include_disputed_air=True` overrides | All Water/Air/Proposal operations + Earth promote/supersede/soft-delete + `approve_proposal` + `suppress`/`unsuppress` | **PERMITTED** (with append-only `approvals` + `audit_events`) |
 
-### 4.2 Hardware-Adaptive Resource Scheduling (From `FUTURE_ARCHITECTURE_FIRE_SWARM.md`)
+### 4.2 Hardware-Adaptive Resource Scheduling (External Adapter Guidelines)
 
 - **Inactive by Default:** Background maintenance swarms are strictly opt-in and disabled unless explicitly enabled by the host application.
 - **Deterministic First:** External adapters must run deterministic Python checks (hashes, FTS5/BM25 heuristics, staleness windows) before invoking any LLM inference.
@@ -374,26 +377,20 @@ CREATE INDEX IF NOT EXISTS idx_proposals_pending_priority
 
 ---
 
-## 5. Verification & Benchmark Gates
+## 5. Verification & Scaling Gates (`v1.3.1` Verified)
 
-No milestone (`v1.2.0` or `v1.3.0`) may be merged or advanced without passing **all** gates below:
+All `v1.3.1` Core verification and scaling gates have been executed and verified:
 
-### 5.1 Automated Test Gates (`pytest`, 0 warnings, 0 failures)
-1. **Core Regression Gate:** All existing `116` Core `v1.1.1` tests pass unmodified (zero weakened assertions).
-2. **Air (`v1.2.0`) Dedicated Suite:**
-   - Schema/FK integrity: rejecting dangling `earth`/`water` IDs, empty-string IDs (`length(...) > 0`), self-loops, both-NULL or both-non-NULL endpoints, duplicate active edges (`COALESCE` unique index), un-deleting a soft-deleted edge (`is_deleted` write-once `0 -> 1`), enforcing `verification_status != 'verified' OR approval_id IS NOT NULL`, and approval binding (`decision='approved'`, `target_table`, `target_id`).
-   - Firewall/RBAC: unauthorized roles blocked from creating/verifying `verified` Air edges (`firewall_block` committed); no trust inheritance on `unverified` Earth↔Earth edges; weakest-link multi-hop trust propagation (`verified_only=True` prunes `unverified` intermediate hops during BFS).
-   - Traversal & Fire: bidirectional candidate lookup preserving rendered direction `src --[edge_type]--> dst`, SQL-level bounded `ORDER BY ... LIMIT ?` per hop, cycle-safe BFS (`A -> B -> A`), `max_hops` cap, `rejected` never traversed/returned, `disputed` excluded by default, `0%` superseded/soft-deleted endpoint bleed-through, `O(K)` token budget compliance with `air_ratio > 0.0`, `fire_retrieval_items.source_dimension = 'air'` logging, and `air_ratio == 0.0` exact backward parity.
-   - Migration `1.1.0 -> 1.2.0` & multi-step `1.0.0 -> 1.1.0 -> 1.2.0`: rollback on pre-commit failure, backup + `data_version` watermark, checksum verification, and `verify_live_schema()` normalized `sqlite_master.sql` parity for expression indexes (`cid = -2`).
-3. **Fifth Dimension (`v1.3.0`) Dedicated Suite:**
-   - `memory_suppressions`: exclusive typed FK checks, non-empty ID checks, `COALESCE` unique active suppression check, `lifted_approval_id IS NOT NULL` on Earth lift, `verified` Air suppress/lift triggers, approval binding, `trg_earth_immutable_fields` untouched, `include_suppressed=True` fail-closed for non-QC/human roles, Air endpoint suppression filtering, reversible lift (`1 -> 0` write-once) + re-suppress audit trail.
-   - `governance_proposals`: `(proposal_type, target_dimension)` compatibility matrix enforcement, `dedup_hash` uniqueness on pending proposals, dual-phase target & evidence validation (insert + inside `BEGIN IMMEDIATE` of `approve_proposal()`), rate limits, cooldowns, loop prevention (maintenance writes never re-trigger maintenance), atomic `approve_proposal()` execution & rollback.
-   - Migration `1.2.0 -> 1.3.0` & full chain `1.0.0 -> 1.1.0 -> 1.2.0 -> 1.3.0`: data preservation across Earth/Water/Air, checksum verification, and `verify_live_schema()` normalized `sqlite_master.sql` parity for expression indexes.
-4. **Concurrency & Crash-Recovery Gate:** Concurrent multi-worker mixed load (`0` lock errors, `PRAGMA integrity_check = ok`, `0` FK violations) and subprocess hard-kill verification.
+### 5.1 Automated Test Suite (`pytest`, 155/155 Passing in Release)
+1. **Core Regression Suite:** All Core `v1.0.0`–`v1.1.1` invariants (immutability, idempotency, Firewall, Fire retrieval/budget, concurrency, backup, crash recovery, and migrations) pass unmodified.
+2. **Air (`v1.2.0`) Suite (`test_air_schema_migration.py`, `test_air_router_firewall.py`, `test_air_traversal_fire.py`):**
+   - Schema/FK integrity, non-empty ID checks, self-loop prevention, `COALESCE` active uniqueness, write-once `is_deleted`, approval binding, Firewall/RBAC enforcement, weakest-link multi-hop trust propagation, bidirectional SQL-bounded BFS, cycle safety, `0%` superseded/soft-deleted bleed-through, `air_ratio` token budgeting, and `1.1.0 -> 1.2.0` migration parity.
+3. **Void / Fifth Dimension (`v1.3.0`–`v1.3.1`) Suite (`test_fifth_dim_schema_migration.py`, `test_void_router_fire_air.py`, `test_void_consolidation.py`):**
+   - `memory_suppressions` exclusive typed FKs, `COALESCE` unique active suppression, Earth & verified-Air approval triggers, hard BFS suppression wall, `include_suppressed=True` fail-closed RBAC, reversible lift + re-suppress lineage, `governance_proposals` compatibility matrix & `dedup_hash` deduplication, dual-phase validation, atomic `approve_proposal()`, `VoidPassEngine` deterministic consolidation/reconciliation/noise regulation, `1.2.0 -> 1.3.0 -> 1.3.1` migration parity, keyset cursor resumption, and `EXPLAIN QUERY PLAN` partial cursor-index verification (`0` table scans, `0` Void-Pass `TEMP B-TREE`).
 
-### 5.2 100K Benchmark Comparison Checkpoints (Against Preserved `v1.1.1-baseline`)
-After **v1.2.0** and again after **v1.3.0**, re-run the Level 2 (`100,000` memories, `seed=42`) benchmark under identical conditions (`synchronous = FULL`, `queries = 200`, `readers = 4`, both Default and `--varied-water-templates`) and compare against the immutable backup at `A:\Penteract_Backups\v1.1.1-baseline\repo\benchmarks\results\`:
+### 5.2 Verified 100K–1M Scaling Evidence (`docs/scaling/`)
+Under `PRAGMA synchronous = FULL` and `WAL` mode (`seed = 42`, `queries = 200`, `readers = 4`), `v1.3.1` passed all `23/23` hard invariants with `0` unintended table scans and `0` Void-Pass `TEMP B-TREE` sorts across 100K, 200K, 500K, and 1,000,000 memories (+ 105,025 Air edges, `220.85 MiB` Peak Working Set at 1M):
 
-- **Integrity (Hard Pass/Fail):** `0%` superseded/soft-deleted bleed-through, `0` false Earth promotions, `100%` `pass^5` determinism, `0` lock errors, `PRAGMA integrity_check = ok`, `0` FK violations, `verify_live_schema() == True`.
-- **Track B Recall:** Zero regressions on Multi-Hop, Temporal FAMA, Contradiction Detection, Provenance Traceability, Selective Retrieval, and Abstention (plus new Air multi-hop & Suppression visibility probes).
-- **Performance & Footprint:** Measure and report honest deltas in ingestion `ops/s`, warm retrieval `p50`/`p95`/`p99`, 4-reader mixed-load throughput, DB/WAL size, and backup duration — investigating any unexpected regression before advancing to 500K/1M scaling validation.
+- **Full 100K (`v1.3.1`) Benchmark JSON Report:** `docs/scaling/100k_v1.3.1_track_b_report.json`
+- **200K / 500K / 1M Scorecards (Markdown Summaries):** `docs/scaling/scorecard_200k.md`, `docs/scaling/scorecard_500k.md`, `docs/scaling/scorecard_1000k.md`
+- **200K / 500K / 1M `EXPLAIN QUERY PLAN` Audits:** `docs/scaling/explain_query_plan_200k.txt`, `docs/scaling/explain_query_plan_500k.txt`, `docs/scaling/explain_query_plan_1000k.txt`

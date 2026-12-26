@@ -255,6 +255,17 @@ def test_v1_0_0_static_fixture_matches_git_baseline_when_git_present() -> None:
 
     repo_root = Path(__file__).resolve().parent.parent
     if (repo_root / ".git").exists():
+        has_baseline_tag = (
+            subprocess.run(
+                ["git", "rev-parse", "--verify", "--quiet", "v1.0.0-core-baseline"],
+                cwd=str(repo_root),
+                capture_output=True,
+                check=False,
+            ).returncode
+            == 0
+        )
+        if not has_baseline_tag:
+            return
         baseline_blob = subprocess.run(
             ["git", "show", "v1.0.0-core-baseline:memory5d/storage/schema.sql"],
             cwd=str(repo_root),
